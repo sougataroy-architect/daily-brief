@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Daily Brief — Sougata Roy</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A1628;
+    --navy-mid: #0f1f3d;
+    --navy-light: #162440;
+    --blue: #1B4F8A;
+    --azure: #2E7BC4;
+    --electric: #00A4E4;
+    --gold: #C9A84C;
+    --gold-light: #e2c27a;
+    --gray: #F4F6F9;
+    --muted: #7a8fa8;
+    --text: #dde6f0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Atmospheric background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(0,164,228,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(201,168,76,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* Header */
+  header {
+    padding: 40px 0 32px;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .header-left {}
+
+  .masthead {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .title {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+  }
+
+  .title span {
+    color: var(--electric);
+  }
+
+  .datestamp {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .header-right {
+    text-align: right;
+  }
+
+  .tagline {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 260px;
+    text-align: right;
+  }
+
+  /* Topic selector */
+  .topics-bar {
+    padding: 28px 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .topics-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .topic-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--muted);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .topic-btn:hover {
+    border-color: var(--electric);
+    color: var(--electric);
+    background: rgba(0,164,228,0.06);
+  }
+
+  .topic-btn.active {
+    background: rgba(0,164,228,0.12);
+    border-color: var(--electric);
+    color: #fff;
+  }
+
+  .topic-btn.all-btn.active {
+    background: rgba(201,168,76,0.15);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Run button */
+  .run-bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .run-btn {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 12px 28px;
+    border-radius: 3px;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .run-btn:hover:not(:disabled) {
+    background: var(--gold-light);
+    transform: translateY(-1px);
+  }
+
+  .run-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .run-hint {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Status */
+  .status-bar {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--electric);
+    padding: 0 0 24px;
+    min-height: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pulse {
+    width: 6px;
+    height: 6px;
+    background: var(--electric);
+    border-radius: 50%;
+    animation: pulse 1s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  /* Divider */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .section-divider-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .section-divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(201,168,76,0.3), transparent);
+  }
+
+  /* Articles grid */
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  /* Article card */
+  .article-card {
+    background: var(--navy-light);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    animation: fadeUp 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  .article-card:hover {
+    border-color: rgba(0,164,228,0.25);
+    transform: translateY(-2px);
+  }
+
+  .article-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--electric), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .article-card:hover::before { opacity: 1; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-topic-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--electric);
+    background: rgba(0,164,228,0.08);
+    border: 1px solid rgba(0,164,228,0.15);
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.35;
+    margin-bottom: 12px;
+  }
+
+  .card-summary {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .card-relevance {
+    font-size: 12px;
+    line-height: 1.6;
+    color: rgba(201,168,76,0.8);
+    background: rgba(201,168,76,0.05);
+    border-left: 2px solid rgba(201,168,76,0.3);
+    padding: 8px 12px;
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .card-source {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .card-link {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--electric);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid rgba(0,164,228,0.3);
+    padding: 5px 12px;
+    border-radius: 2px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .card-link:hover {
+    background: rgba(0,164,228,0.1);
+    border-color: var(--electric);
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+  }
+
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+
+  .empty-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 8px;
+  }
+
+  .empty-sub {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Error */
+  .error-msg {
+    background: rgba(255,80,80,0.08);
+    border: 1px solid rgba(255,80,80,0.2);
+    color: #ff9999;
+    padding: 16px 20px;
+    border-radius: 4px;
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+
+  /* Skeleton loader */
+  .skeleton-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .skeleton-card {
+    background: var(--navy-light);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 24px;
+  }
+
+  .skeleton-line {
+    background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 2px;
+    margin-bottom: 10px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Footer */
+  .page-footer {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-sig {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.2);
+  }
+
+  .footer-sig span { color: var(--gold); opacity: 0.6; }
+
+  .footer-note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.1);
+    letter-spacing: 0.05em;
+  }
+
+  @media (max-width: 600px) {
+    .title { font-size: 26px; }
+    .articles-grid { grid-template-columns: 1fr; }
+    header { flex-direction: column; align-items: flex-start; }
+    .header-right { text-align: left; }
+    .tagline { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<script src="auth.js"></script>
+<div class="wrapper">
+
+  <header>
+    <div class="header-left">
+      <div class="masthead">AdaptSphere Intelligence</div>
+      <div class="title">The Daily<br><span>Brief</span></div>
+      <div class="datestamp" id="datestamp"></div>
+    </div>
+    <div class="header-right">
+      <div class="tagline">Enterprise AI governance. Microsoft ecosystem. Regulatory landscape. Your signal in the noise.</div>
+    </div>
+  </header>
+
+  <div class="topics-bar">
+    <span class="topics-label">Focus —</span>
+    <button class="topic-btn all-btn active" data-topic="all">All Topics</button>
+    <button class="topic-btn" data-topic="Microsoft AI Governance Agent 365 Entra Agent ID">Agent 365</button>
+    <button class="topic-btn" data-topic="Microsoft AI security Copilot enterprise">MS Security</button>
+    <button class="topic-btn" data-topic="enterprise AI governance accountability regulation 2026">AI Governance</button>
+    <button class="topic-btn" data-topic="NIST AI RMF EU AI Act enterprise compliance 2026">Regulation</button>
+    <button class="topic-btn" data-topic="Microsoft Purview AI data governance Fabric Synapse">Microsoft Fabric</button>
+    <button class="topic-btn" data-topic="AI agents autonomous enterprise deployment risks 2026">AI Agents</button>
+    <button class="topic-btn" data-topic="NIH federal government AI adoption policy 2026">Federal AI</button>
+  </div>
+
+  <div class="run-bar">
+    <button class="run-btn" id="runBtn" onclick="fetchBrief()">
+      <span id="btnIcon">▶</span>
+      <span id="btnText">Get Today's Brief</span>
+    </button>
+    <span class="run-hint">Pulls live articles · AI summaries · Source links</span>
+  </div>
+
+  <div class="status-bar" id="statusBar"></div>
+
+  <div id="errorBox"></div>
+  <div id="contentArea">
+    <div class="empty-state">
+      <div class="empty-icon">◈</div>
+      <div class="empty-title">Ready when you are.</div>
+      <div class="empty-sub">Select your topics above and hit Get Today's Brief.<br>Real articles. Real summaries. Every morning.</div>
+    </div>
+  </div>
+
+  <footer class="page-footer">
+    <div class="footer-sig">Sougata Roy · <span>AdaptSphere</span></div>
+    <div class="footer-note">adaptsphere.ai · Enterprise AI Governance Research</div>
+  </footer>
+
+</div>
+
+<script>
+// Set date
+const now = new Date();
+document.getElementById('datestamp').textContent = now.toLocaleDateString('en-US', { 
+  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+});
+
+// Topic selection
+let selectedTopics = [];
+let selectAll = true;
+
+const ALL_TOPICS = [
+  { key: "Microsoft AI Governance Agent 365 Entra Agent ID", label: "Agent 365" },
+  { key: "Microsoft AI security Copilot enterprise", label: "MS Security" },
+  { key: "enterprise AI governance accountability regulation 2026", label: "AI Governance" },
+  { key: "NIST AI RMF EU AI Act enterprise compliance 2026", label: "Regulation" },
+  { key: "Microsoft Purview AI data governance Fabric Synapse", label: "Microsoft Fabric" },
+  { key: "AI agents autonomous enterprise deployment risks 2026", label: "AI Agents" },
+  { key: "NIH federal government AI adoption policy 2026", label: "Federal AI" }
+];
+
+document.querySelectorAll('.topic-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const topic = btn.dataset.topic;
+    if (topic === 'all') {
+      selectAll = true;
+      selectedTopics = [];
+      document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    } else {
+      selectAll = false;
+      document.querySelector('.all-btn').classList.remove('active');
+      btn.classList.toggle('active');
+      if (btn.classList.contains('active')) {
+        selectedTopics.push(topic);
+      } else {
+        selectedTopics = selectedTopics.filter(t => t !== topic);
+      }
+      if (selectedTopics.length === 0) {
+        selectAll = true;
+        document.querySelector('.all-btn').classList.add('active');
+      }
+    }
+  });
+});
+
+function setStatus(msg, loading = false) {
+  const bar = document.getElementById('statusBar');
+  if (!msg) { bar.innerHTML = ''; return; }
+  bar.innerHTML = loading 
+    ? `<div class="pulse"></div><span>${msg}</span>`
+    : `<span>${msg}</span>`;
+}
+
+function showSkeletons(count = 6) {
+  const grid = Array.from({length: count}, () => `
+    <div class="skeleton-card">
+      <div class="skeleton-line" style="width:60px;height:18px;margin-bottom:14px"></div>
+      <div class="skeleton-line" style="width:90%;height:14px"></div>
+      <div class="skeleton-line" style="width:75%;height:14px"></div>
+      <div class="skeleton-line" style="width:80%;height:14px;margin-top:14px"></div>
+      <div class="skeleton-line" style="width:95%;height:12px"></div>
+      <div class="skeleton-line" style="width:85%;height:12px"></div>
+    </div>
+  `).join('');
+  document.getElementById('contentArea').innerHTML = `<div class="skeleton-grid">${grid}</div>`;
+}
+
+async function fetchBrief() {
+  const btn = document.getElementById('runBtn');
+  const btnText = document.getElementById('btnText');
+  const btnIcon = document.getElementById('btnIcon');
+
+  btn.disabled = true;
+  btnText.textContent = 'Fetching...';
+  btnIcon.textContent = '◌';
+  document.getElementById('errorBox').innerHTML = '';
+
+  const topics = selectAll ? ALL_TOPICS.map(t => t.key) : selectedTopics;
+  const topicsStr = topics.join(', ');
+
+  showSkeletons(6);
+  setStatus('Searching live sources across Microsoft ecosystem and AI governance...', true);
+
+  const today = now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+  const prompt = `You are an intelligence analyst for Sougata Roy, an enterprise AI governance architect focused on Microsoft AI ecosystem, federal AI governance, and the intersection of autonomous agents and enterprise accountability.
+
+Today is ${today}. Search for the most recent news (last 7 days preferred, last 30 days acceptable) on these topics: ${topicsStr}
+
+Find 6-8 real, specific articles or announcements. For each article return:
+- title: exact article title
+- source: publication name
+- url: the actual URL
+- topic_tag: one of [Agent 365, MS Security, AI Governance, Regulation, Microsoft Fabric, AI Agents, Federal AI]
+- summary: 2-3 sentence factual summary in plain language
+- relevance: one sentence on why this is directly relevant to enterprise AI governance accountability (Sougata's specific lens: who is accountable when an AI agent decides wrong, intent architecture, governance debt, agent sprawl)
+
+Return ONLY a JSON array. No markdown. No preamble. No backticks. Example format:
+[{"title":"...","source":"...","url":"...","topic_tag":"...","summary":"...","relevance":"..."}]`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 4000,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error?.message || `API error ${response.status}`);
+    }
+
+    const data = await response.json();
+    setStatus('Processing results...', true);
+
+    // Extract text from response
+    const textBlocks = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    
+    // Parse JSON
+    let articles = [];
+    try {
+      // Try to find JSON array in response
+      const jsonMatch = textBlocks.match(/\[[\s\S]*\]/);
+      if (jsonMatch) {
+        articles = JSON.parse(jsonMatch[0]);
+      } else {
+        throw new Error('No JSON array found in response');
+      }
+    } catch (parseErr) {
+      throw new Error('Could not parse article data. Please try again.');
+    }
+
+    if (!articles.length) throw new Error('No articles returned. Try again.');
+
+    renderArticles(articles);
+    setStatus(`✓ ${articles.length} articles loaded — ${today}`);
+
+  } catch (err) {
+    document.getElementById('contentArea').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">◈</div>
+        <div class="empty-title">Could not load brief.</div>
+        <div class="empty-sub">${err.message}</div>
+      </div>`;
+    setStatus('');
+    document.getElementById('errorBox').innerHTML = `<div class="error-msg">⚠ ${err.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btnText.textContent = 'Refresh Brief';
+    btnIcon.textContent = '↻';
+  }
+}
+
+function renderArticles(articles) {
+  if (!articles.length) {
+    document.getElementById('contentArea').innerHTML = `<div class="empty-state"><div class="empty-title">No articles found.</div></div>`;
+    return;
+  }
+
+  // Group by topic
+  const grouped = {};
+  articles.forEach(a => {
+    const tag = a.topic_tag || 'General';
+    if (!grouped[tag]) grouped[tag] = [];
+    grouped[tag].push(a);
+  });
+
+  let html = '';
+  Object.entries(grouped).forEach(([tag, items]) => {
+    html += `
+      <div class="section-divider" style="margin-top:32px">
+        <span class="section-divider-label">${tag}</span>
+        <div class="section-divider-line"></div>
+      </div>
+      <div class="articles-grid">
+        ${items.map((a, i) => renderCard(a, i)).join('')}
+      </div>
+    `;
+  });
+
+  document.getElementById('contentArea').innerHTML = html;
+}
+
+function renderCard(article, index) {
+  const delay = (index * 80);
+  const safeUrl = article.url && article.url.startsWith('http') ? article.url : '#';
+  const linkTarget = safeUrl !== '#' ? 'target="_blank" rel="noopener"' : '';
+
+  return `
+    <div class="article-card" style="animation-delay:${delay}ms">
+      <div class="card-topic-tag">${escHtml(article.topic_tag || '')}</div>
+      <div class="card-title">${escHtml(article.title || 'Untitled')}</div>
+      <div class="card-summary">${escHtml(article.summary || '')}</div>
+      ${article.relevance ? `<div class="card-relevance">${escHtml(article.relevance)}</div>` : ''}
+      <div class="card-footer">
+        <div class="card-source">${escHtml(article.source || '')}</div>
+        ${safeUrl !== '#' 
+          ? `<a class="card-link" href="${safeUrl}" ${linkTarget}>Read →</a>`
+          : `<span class="card-link" style="opacity:0.4;cursor:default">No link</span>`}
+      </div>
+    </div>
+  `;
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+</script>
+</body>
+</html>

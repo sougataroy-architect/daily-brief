@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Calendar — AdaptSphere</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0A1628;--navy-light:#162440;--electric:#00A4E4;--gold:#C9A84C;--gold-light:#e2c27a;--muted:#7a8fa8;--text:#dde6f0;--green:#4caf89;--amber:#e2a84c;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--navy);color:var(--text);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;}
+  .wrap{position:relative;max-width:1100px;margin:0 auto;padding:0 28px 80px;}
+  .nav{padding:24px 0 0;font-family:'IBM Plex Mono',monospace;font-size:11px;}
+  .nav a{color:var(--gold);text-decoration:none;letter-spacing:.1em;}
+  header{padding:32px 0 28px;border-bottom:1px solid rgba(201,168,76,.2);margin-bottom:40px;}
+  .masthead{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+  h1{font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:#fff;}
+  h1 span{color:var(--electric);}
+  .subtitle{font-size:13px;color:var(--muted);margin-top:8px;}
+
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px;}
+  @media(max-width:700px){.stats-row{grid-template-columns:repeat(2,1fr);}}
+  .stat-card{background:var(--navy-light);border:1px solid rgba(255,255,255,.06);border-radius:4px;padding:20px;}
+  .stat-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#fff;}
+  .stat-val.gold{color:var(--gold);}
+  .stat-val.green{color:var(--green);}
+  .stat-val.electric{color:var(--electric);}
+  .stat-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px;}
+
+  .posts-list{display:flex;flex-direction:column;gap:14px;}
+  .post-item{background:var(--navy-light);border:1px solid rgba(255,255,255,.06);border-radius:5px;padding:20px 24px;display:grid;grid-template-columns:60px 1fr auto;gap:20px;align-items:center;transition:border-color .2s;}
+  .post-item:hover{border-color:rgba(255,255,255,.12);}
+  .post-item.published{border-left:3px solid var(--green);}
+  .post-item.scheduled{border-left:3px solid var(--electric);}
+  .post-item.draft{border-left:3px solid var(--amber);}
+  .post-item.upcoming{border-left:3px solid rgba(255,255,255,.1);}
+  .post-num{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:rgba(255,255,255,.15);text-align:center;}
+  .post-num.active{color:var(--gold);}
+  .post-date{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:6px;letter-spacing:.05em;}
+  .post-title{font-size:15px;font-weight:600;color:#fff;margin-bottom:4px;}
+  .post-hook{font-size:12px;color:var(--muted);line-height:1.5;}
+  .post-vocab{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:2px;margin-top:8px;background:rgba(0,164,228,.08);border:1px solid rgba(0,164,228,.15);color:var(--electric);}
+  .status-col{display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+  .status-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:2px;}
+  .badge-published{background:rgba(76,175,137,.12);border:1px solid rgba(76,175,137,.25);color:var(--green);}
+  .badge-scheduled{background:rgba(0,164,228,.1);border:1px solid rgba(0,164,228,.2);color:var(--electric);}
+  .badge-draft{background:rgba(226,168,76,.1);border:1px solid rgba(226,168,76,.2);color:var(--amber);}
+  .badge-upcoming{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--muted);}
+  .mark-btn{font-size:10px;cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:4px 10px;border-radius:2px;font-family:'IBM Plex Sans',sans-serif;transition:all .2s;}
+  .mark-btn:hover{border-color:var(--green);color:var(--green);}
+
+  .section-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:16px;margin-bottom:20px;margin-top:40px;}
+  .section-label::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(201,168,76,.3),transparent);}
+</style>
+</head>
+<body>
+<script src="auth.js"></script>
+<div class="wrap">
+  <div class="nav"><a href="index.html">← Command Center</a></div>
+  <header>
+    <div class="masthead">AdaptSphere · Publishing</div>
+    <h1>Content <span>Calendar</span></h1>
+    <div class="subtitle">Your 12-post arc. Every Tuesday 7am Eastern. One year of authority building at a glance.</div>
+  </header>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-val gold" id="statPublished">0</div><div class="stat-label">Posts Published</div></div>
+    <div class="stat-card"><div class="stat-val electric" id="statRemaining">12</div><div class="stat-label">Posts Remaining</div></div>
+    <div class="stat-card"><div class="stat-val green" id="statStreak">0</div><div class="stat-label">Week Streak</div></div>
+    <div class="stat-card"><div class="stat-val" id="statNext">Mar 17</div><div class="stat-label">Next Post</div></div>
+  </div>
+
+  <div class="section-label">The 12-Post Arc · March–June 2026</div>
+  <div class="posts-list" id="postsList"></div>
+</div>
+
+<script>
+const POSTS = [
+  {num:1,date:'Mar 17, 2026',title:'The Accountability Assumption',hook:'Name the person in your organization who is accountable when your AI agent makes a wrong decision today.',vocab:'Accountability Assumption'},
+  {num:2,date:'Mar 24, 2026',title:'Introducing The Intent Gap',hook:'The agent warned him. The agent succeeded. That is the problem.',vocab:'Intent Gap'},
+  {num:3,date:'Mar 31, 2026',title:'Intent Architecture Defined',hook:'What it is. What it contains. Why it is different from technical architecture.',vocab:'Intent Architecture'},
+  {num:4,date:'Apr 7, 2026',title:'Agent Sprawl Is The Condition',hook:'Shadow agents are a symptom. Agent sprawl is the organizational condition.',vocab:'Agent Sprawl'},
+  {num:5,date:'Apr 14, 2026',title:'The Manifesto',hook:'The Accountability Assumption Is Broken. Every Enterprise AI Strategy Is Built On Top Of It.',vocab:'All Terms'},
+  {num:6,date:'Apr 21, 2026',title:'Governance Debt Introduced',hook:'Every CTO understands technical debt. This is the frame for an unfamiliar liability.',vocab:'Governance Debt'},
+  {num:7,date:'Apr 28, 2026',title:'The May 1 Reckoning',hook:'Agent 365 is live. What enterprises discovered about their governance readiness in the first 48 hours.',vocab:'Intent Gap'},
+  {num:8,date:'May 5, 2026',title:'The May 1 Retrospective',hook:'Primary source analysis of what actually changed. Who was ready. Who was not.',vocab:'Governance Debt'},
+  {num:9,date:'May 12, 2026',title:'The Federal Pattern',hook:'What twelve years inside SEC, CFTC, and NIH reveals about governance architecture.',vocab:'Intent Architecture'},
+  {num:10,date:'May 19, 2026',title:'The Three Layer Model',hook:'Containment is layer one. Alignment is layer two. Accountability is layer three.',vocab:'Intent Architecture'},
+  {num:11,date:'May 26, 2026',title:'The Organizational Design Failure',hook:'The AI governance gap is not a technology problem.',vocab:'Agent Sprawl'},
+  {num:12,date:'Jun 2, 2026',title:'The 90 Day Governance Sprint',hook:'What an enterprise can actually accomplish in 90 days if they start today.',vocab:'All Terms'}
+];
+
+function getStatuses() {
+  try { return JSON.parse(localStorage.getItem('postStatuses') || '{}'); } catch { return {}; }
+}
+function saveStatuses(s) {
+  try { localStorage.setItem('postStatuses', JSON.stringify(s)); } catch {}
+}
+
+function markPublished(num) {
+  const s = getStatuses();
+  s[num] = s[num] === 'published' ? 'upcoming' : 'published';
+  saveStatuses(s);
+  render();
+}
+
+function render() {
+  const statuses = getStatuses();
+  const today = new Date();
+
+  let published = 0;
+  const list = document.getElementById('postsList');
+  list.innerHTML = '';
+
+  POSTS.forEach(p => {
+    const status = statuses[p.num] || 'upcoming';
+    if (status === 'published') published++;
+
+    const badgeClass = `badge-${status}`;
+    const badgeLabel = status.charAt(0).toUpperCase() + status.slice(1);
+    const itemClass = status;
+    const numClass = status === 'published' ? 'active' : '';
+
+    list.innerHTML += `
+      <div class="post-item ${itemClass}">
+        <div class="post-num ${numClass}">${String(p.num).padStart(2,'0')}</div>
+        <div>
+          <div class="post-date">${p.date} · Tuesday 7:00am Eastern</div>
+          <div class="post-title">${p.title}</div>
+          <div class="post-hook">${p.hook}</div>
+          <span class="post-vocab">${p.vocab}</span>
+        </div>
+        <div class="status-col">
+          <span class="status-badge ${badgeClass}">${badgeLabel}</span>
+          <button class="mark-btn" onclick="markPublished(${p.num})">${status === 'published' ? 'Undo' : 'Mark Published'}</button>
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById('statPublished').textContent = published;
+  document.getElementById('statRemaining').textContent = 12 - published;
+  document.getElementById('statStreak').textContent = published;
+
+  // Next post
+  const nextPost = POSTS.find(p => (statuses[p.num] || 'upcoming') !== 'published');
+  document.getElementById('statNext').textContent = nextPost ? nextPost.date.split(',')[0] : 'Done!';
+}
+
+render();
+</script>
+</body>
+</html>

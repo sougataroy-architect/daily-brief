@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post Drafting Studio — AdaptSphere</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0A1628;--navy-light:#162440;--electric:#00A4E4;--gold:#C9A84C;--gold-light:#e2c27a;--muted:#7a8fa8;--text:#dde6f0;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--navy);color:var(--text);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 20% 10%,rgba(0,164,228,.06) 0%,transparent 60%);pointer-events:none;}
+  .wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 28px 80px;}
+  .nav{padding:24px 0 0;font-family:'IBM Plex Mono',monospace;font-size:11px;}
+  .nav a{color:var(--gold);text-decoration:none;letter-spacing:.1em;}
+  .nav a:hover{color:var(--gold-light);}
+  header{padding:32px 0 28px;border-bottom:1px solid rgba(201,168,76,.2);margin-bottom:40px;}
+  .masthead{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+  h1{font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:#fff;}
+  h1 span{color:var(--electric);}
+  .subtitle{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6;}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+  @media(max-width:700px){.two-col{grid-template-columns:1fr;}}
+
+  .panel{background:var(--navy-light);border:1px solid rgba(255,255,255,.07);border-radius:5px;padding:28px;}
+  .panel-title{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
+
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+  input,textarea,select{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:3px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:13px;padding:10px 14px;outline:none;transition:border-color .2s;resize:vertical;}
+  input:focus,textarea:focus,select:focus{border-color:var(--electric);}
+  textarea{min-height:120px;line-height:1.6;}
+  select option{background:var(--navy);}
+  .field{margin-bottom:18px;}
+
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+  .pill{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--muted);font-size:11px;padding:5px 12px;border-radius:20px;cursor:pointer;transition:all .2s;font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;}
+  .pill:hover,.pill.active{background:rgba(0,164,228,.1);border-color:var(--electric);color:var(--electric);}
+
+  .run-btn{background:var(--gold);color:var(--navy);border:none;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;padding:13px 32px;border-radius:3px;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:all .2s;width:100%;margin-top:8px;}
+  .run-btn:hover:not(:disabled){background:var(--gold-light);}
+  .run-btn:disabled{opacity:.5;cursor:not-allowed;}
+
+  .output-area{margin-top:28px;}
+  .output-box{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.08);border-radius:4px;padding:24px;font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap;min-height:200px;font-family:'IBM Plex Sans',sans-serif;}
+  .output-meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px;}
+  .word-count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);}
+  .copy-btn{background:transparent;border:1px solid rgba(0,164,228,.3);color:var(--electric);font-family:'IBM Plex Sans',sans-serif;font-size:11px;font-weight:600;padding:6px 16px;border-radius:2px;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;transition:all .2s;}
+  .copy-btn:hover{background:rgba(0,164,228,.1);}
+
+  .status{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--electric);min-height:20px;margin-top:12px;display:flex;align-items:center;gap:8px;}
+  .pulse{width:6px;height:6px;background:var(--electric);border-radius:50%;animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+  .rule-list{list-style:none;margin-top:8px;}
+  .rule-list li{font-size:11px;color:var(--muted);padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;gap:8px;line-height:1.5;}
+  .rule-list li::before{content:'—';color:var(--gold);opacity:.5;flex-shrink:0;}
+</style>
+</head>
+<body>
+<script src="auth.js"></script>
+<div class="wrap">
+  <div class="nav"><a href="index.html">← Command Center</a></div>
+  <header>
+    <div class="masthead">AdaptSphere · Content</div>
+    <h1>Post Drafting <span>Studio</span></h1>
+    <div class="subtitle">Paste a source. Get a Tuesday LinkedIn post in your exact voice. Every rule enforced automatically.</div>
+  </header>
+
+  <div class="two-col">
+    <div>
+      <div class="panel">
+        <div class="panel-title">Source Input</div>
+        <div class="field">
+          <label>Article URL or Headline</label>
+          <input type="text" id="sourceUrl" placeholder="Paste URL or article headline...">
+        </div>
+        <div class="field">
+          <label>Key insight or angle you want to hit</label>
+          <textarea id="angle" placeholder="e.g. Microsoft released new Entra Agent ID specs — the accountability gap nobody is talking about..."></textarea>
+        </div>
+        <div class="field">
+          <label>Which vocabulary term to feature?</label>
+          <div class="pills" id="vocabPills">
+            <span class="pill active" data-v="Intent Gap">Intent Gap</span>
+            <span class="pill" data-v="Agent Sprawl">Agent Sprawl</span>
+            <span class="pill" data-v="Governance Debt">Governance Debt</span>
+            <span class="pill" data-v="Intent Architecture">Intent Architecture</span>
+            <span class="pill" data-v="Accountability Assumption">Accountability Assumption</span>
+            <span class="pill" data-v="none">None</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Post number in arc (1–12)</label>
+          <select id="postNum">
+            <option value="1">Post 1 — The Accountability Assumption</option>
+            <option value="2">Post 2 — Introducing The Intent Gap</option>
+            <option value="3">Post 3 — Intent Architecture Defined</option>
+            <option value="4">Post 4 — Agent Sprawl Is The Condition</option>
+            <option value="5">Post 5 — The Manifesto</option>
+            <option value="6">Post 6 — Governance Debt Introduced</option>
+            <option value="7">Post 7 — The May 1 Reckoning</option>
+            <option value="8">Post 8 — The May 1 Retrospective</option>
+            <option value="9">Post 9 — The Federal Pattern</option>
+            <option value="10">Post 10 — The Three Layer Model</option>
+            <option value="11">Post 11 — The Organizational Design Failure</option>
+            <option value="12">Post 12 — The 90 Day Governance Sprint</option>
+            <option value="0">Standalone post</option>
+          </select>
+        </div>
+        <button class="run-btn" id="draftBtn" onclick="draftPost()">Draft Post</button>
+        <div class="status" id="status"></div>
+      </div>
+
+      <div class="panel" style="margin-top:20px;">
+        <div class="panel-title">Your Non-Negotiable Rules</div>
+        <ul class="rule-list">
+          <li>Never starts with "I" or a yes/no question</li>
+          <li>First 3 lines create tension before see more cutoff</li>
+          <li>200–270 words maximum. Every word earns its place</li>
+          <li>No em dashes. No bullet points in body</li>
+          <li>2–3 specific verified data points</li>
+          <li>Ends with productive discomfort, not a question</li>
+          <li>Practitioner voice — inside the problem, not observing it</li>
+          <li>Every fact traces to a named primary source</li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-title">Draft Output</div>
+        <div class="output-box" id="outputBox">Your post will appear here. Paste a source and click Draft Post.</div>
+        <div class="output-meta">
+          <span class="word-count" id="wordCount"></span>
+          <button class="copy-btn" onclick="copyPost()">Copy Post</button>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:20px;">
+        <div class="panel-title">First Comment (Source Attribution)</div>
+        <div class="output-box" id="commentBox" style="min-height:80px;font-size:12px;">Source attribution comment will appear here.</div>
+        <div style="margin-top:8px;text-align:right;"><button class="copy-btn" onclick="copyComment()">Copy Comment</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedVocab = 'Intent Gap';
+document.querySelectorAll('.pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    selectedVocab = p.dataset.v;
+  });
+});
+
+function setStatus(msg, loading=false) {
+  const s = document.getElementById('status');
+  s.innerHTML = loading ? `<div class="pulse"></div><span>${msg}</span>` : `<span>${msg}</span>`;
+}
+
+async function draftPost() {
+  const source = document.getElementById('sourceUrl').value.trim();
+  const angle = document.getElementById('angle').value.trim();
+  const postNum = document.getElementById('postNum').value;
+  if (!source && !angle) { setStatus('Add a source or angle first.'); return; }
+
+  const btn = document.getElementById('draftBtn');
+  btn.disabled = true;
+  setStatus('Drafting your post...', true);
+  document.getElementById('outputBox').textContent = '';
+  document.getElementById('commentBox').textContent = '';
+  document.getElementById('wordCount').textContent = '';
+
+  const postLabels = {
+    '1':'The Accountability Assumption','2':'Introducing The Intent Gap','3':'Intent Architecture Defined',
+    '4':'Agent Sprawl Is The Condition','5':'The Manifesto (1200 word LinkedIn Article)','6':'Governance Debt Introduced',
+    '7':'The May 1 Reckoning','8':'The May 1 Retrospective','9':'The Federal Pattern',
+    '10':'The Three Layer Model','11':'The Organizational Design Failure','12':'The 90 Day Governance Sprint',
+    '0':'Standalone'
+  };
+
+  const prompt = `You are writing a LinkedIn post for Sougata Roy. He is an enterprise AI governance architect with 26 years of experience, 12 years inside SEC, CFTC, and NIH. He publishes every Tuesday at 7am Eastern. His audience is CISOs, CTOs, VPs of Digital Transformation at regulated enterprises deploying AI on the Microsoft stack.
+
+Source/angle: ${source || angle}
+Post in arc: ${postLabels[postNum] || 'Standalone'}
+Featured vocabulary term: ${selectedVocab !== 'none' ? selectedVocab : 'None required'}
+
+MANDATORY RULES — violating any of these makes the post unpublishable:
+1. NEVER start with "I" or a yes/no question
+2. First 3 lines MUST create tension and compel someone to click "see more" — no context-setting, straight into the problem
+3. 200-270 words MAXIMUM. Count carefully.
+4. NEVER use em dashes (—). Use periods or restructure the sentence.
+5. NO bullet points in the body
+6. Include 2-3 specific verified data points with named sources (Microsoft blog, IDC, Gartner, named executives)
+7. End with productive discomfort — a statement that leaves them unsettled, not a call to action or "what do you think"
+8. Voice: practitioner not consultant. Inside the problem not observing it. Never overclaims.
+9. Paragraphs max 3 sentences each
+10. If featuring a vocabulary term, define it clearly on first use
+
+Output format — return two sections separated by [COMMENT]:
+Section 1: The complete LinkedIn post (200-270 words)
+[COMMENT]
+Section 2: The first comment (source attribution, paste after publishing) — just the sources with URLs if available
+
+Write the post now. No preamble, no explanation, just the post then [COMMENT] then the comment.`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        tools:[{type:"web_search_20250305",name:"web_search"}],
+        messages:[{role:"user",content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    const parts = text.split('[COMMENT]');
+    const post = parts[0].trim();
+    const comment = parts[1] ? parts[1].trim() : 'Sources: [Add primary source URLs here]';
+    document.getElementById('outputBox').textContent = post;
+    document.getElementById('commentBox').textContent = comment;
+    const wc = post.split(/\s+/).filter(Boolean).length;
+    const wcColor = wc > 270 ? '#ff9999' : wc < 200 ? '#ffcc66' : '#66ff99';
+    document.getElementById('wordCount').innerHTML = `<span style="color:${wcColor}">${wc} words</span> ${wc > 270 ? '⚠ Over limit' : wc < 200 ? '⚠ Under limit' : '✓ Good'}`;
+    setStatus('✓ Post drafted. Review facts before publishing.');
+  } catch(e) {
+    setStatus('Error: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function copyPost() {
+  const t = document.getElementById('outputBox').textContent;
+  if (t) { navigator.clipboard.writeText(t); alert('Post copied!'); }
+}
+function copyComment() {
+  const t = document.getElementById('commentBox').textContent;
+  if (t) { navigator.clipboard.writeText(t); alert('Comment copied!'); }
+}
+</script>
+</body>
+</html>

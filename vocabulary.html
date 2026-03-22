@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Tracker — AdaptSphere</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0A1628;--navy-light:#162440;--electric:#00A4E4;--gold:#C9A84C;--gold-light:#e2c27a;--muted:#7a8fa8;--text:#dde6f0;--green:#4caf89;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--navy);color:var(--text);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 28px 80px;}
+  .nav{padding:24px 0 0;font-family:'IBM Plex Mono',monospace;font-size:11px;}
+  .nav a{color:var(--gold);text-decoration:none;}
+  header{padding:32px 0 28px;border-bottom:1px solid rgba(201,168,76,.2);margin-bottom:40px;}
+  .masthead{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+  h1{font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:#fff;}
+  h1 span{color:var(--electric);}
+  .subtitle{font-size:13px;color:var(--muted);margin-top:8px;}
+
+  .vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;}
+  .vocab-card{background:var(--navy-light);border:1px solid rgba(255,255,255,.06);border-radius:5px;padding:24px;position:relative;}
+  .vocab-card.milestone{border-color:rgba(201,168,76,.3);}
+  .vocab-term{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--gold);margin-bottom:8px;}
+  .vocab-def{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:16px;font-style:italic;}
+  .vocab-status{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;}
+  .status-active{color:var(--green);}
+  .status-pending{color:var(--electric);}
+  .progress-label{font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;}
+  .progress-bar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin-bottom:14px;}
+  .progress-fill{height:100%;background:linear-gradient(to right,var(--electric),var(--gold));border-radius:2px;transition:width .5s;}
+
+  .counter-row{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;}
+  .counter-label{font-size:11px;color:var(--muted);}
+  .counter-val{font-family:'IBM Plex Mono',monospace;font-size:18px;color:#fff;font-weight:500;}
+  .counter-btns{display:flex;gap:6px;margin-left:auto;}
+  .cnt-btn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--text);width:28px;height:28px;border-radius:3px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+  .cnt-btn:hover{border-color:var(--electric);color:var(--electric);}
+
+  .posts-used{margin-top:12px;}
+  .posts-used-label{font-size:11px;color:var(--muted);margin-bottom:8px;}
+  .post-pills{display:flex;flex-wrap:wrap;gap:6px;}
+  .post-pill{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:3px 8px;border-radius:2px;border:1px solid rgba(255,255,255,.1);color:var(--muted);}
+  .post-pill.used{background:rgba(0,164,228,.08);border-color:rgba(0,164,228,.2);color:var(--electric);cursor:pointer;}
+  .post-pill.used:hover{background:rgba(0,164,228,.15);}
+
+  .milestone-note{font-size:11px;color:var(--gold);background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.15);padding:8px 12px;border-radius:3px;margin-top:12px;}
+
+  .save-btn{background:var(--gold);color:var(--navy);border:none;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;padding:10px 24px;border-radius:3px;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;transition:all .2s;margin-top:28px;}
+  .save-btn:hover{background:var(--gold-light);}
+  .save-msg{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--green);margin-left:12px;}
+</style>
+</head>
+<body>
+<script src="auth.js"></script>
+<div class="wrap">
+  <div class="nav"><a href="index.html">← Command Center</a></div>
+  <header>
+    <div class="masthead">AdaptSphere · Intellectual Property</div>
+    <h1>Vocabulary <span>Tracker</span></h1>
+    <div class="subtitle">Your 5 terms. Track adoption — how many times used in posts, whether others are using them, and milestone markers.</div>
+  </header>
+
+  <div class="vocab-grid" id="vocabGrid"></div>
+  <div style="margin-top:24px;">
+    <button class="save-btn" onclick="saveAll()">Save Progress</button>
+    <span class="save-msg" id="saveMsg"></span>
+  </div>
+</div>
+
+<script>
+const VOCAB = [
+  {
+    id:'intent-gap',
+    term:'Intent Gap',
+    definition:'The distance between what an AI agent is technically authorized to do and what it was organizationally intended to accomplish. Every enterprise deploying agents has one. Almost none have measured it.',
+    firstPost:2,
+    milestone:'When a CISO uses this in a board presentation without attributing you, the vocabulary has taken hold.'
+  },
+  {
+    id:'agent-sprawl',
+    term:'Agent Sprawl',
+    definition:'The proliferation of AI agents across an enterprise without corresponding governance architecture. Shadow agents are a symptom. Agent sprawl is the organizational condition that produces them.',
+    firstPost:4,
+    milestone:'When Gartner uses this term in a research note, you have permanently entered the vocabulary.'
+  },
+  {
+    id:'governance-debt',
+    term:'Governance Debt',
+    definition:'The accumulated accountability design work deferred while deploying AI agents at speed. Like technical debt but for organizational accountability. Compounds with every deployment.',
+    firstPost:6,
+    milestone:'When a CTO references this in a team meeting, the compounding has begun.'
+  },
+  {
+    id:'intent-architecture',
+    term:'Intent Architecture',
+    definition:'The organizational design layer that defines an AI agent\'s purpose, boundaries, and accountability before deployment. Distinct from technical architecture.',
+    firstPost:3,
+    milestone:'When enterprises ask for an Intent Architecture review, this becomes a service line.'
+  },
+  {
+    id:'accountability-assumption',
+    term:'Accountability Assumption',
+    definition:'The foundational premise of every governance structure ever built. Somewhere, a human decided. Autonomous AI agents operating at scale make this assumption obsolete.',
+    firstPost:1,
+    milestone:'When regulators reference this in policy documents, this is cited testimony.'
+  }
+];
+
+function getData() {
+  try { return JSON.parse(localStorage.getItem('vocabData') || '{}'); } catch { return {}; }
+}
+function saveData(d) {
+  try { localStorage.setItem('vocabData', JSON.stringify(d)); } catch {}
+}
+
+function render() {
+  const data = getData();
+  const grid = document.getElementById('vocabGrid');
+  grid.innerHTML = '';
+
+  VOCAB.forEach(v => {
+    const d = data[v.id] || {timesUsed:0, othersUsed:0, postsUsed:[], spreading:false};
+    const progress = Math.min(100, (d.timesUsed / 10) * 100);
+    const isMilestone = d.timesUsed >= 5;
+
+    // Post pills
+    const postPills = Array.from({length:12},(_,i)=>{
+      const pn = i+1;
+      const isUsed = d.postsUsed && d.postsUsed.includes(pn);
+      return `<span class="post-pill ${isUsed?'used':''}" onclick="togglePost('${v.id}',${pn})" title="Post ${pn}">P${pn}</span>`;
+    }).join('');
+
+    grid.innerHTML += `
+      <div class="vocab-card ${isMilestone?'milestone':''}" id="card-${v.id}">
+        <div class="vocab-term">${v.term}</div>
+        <div class="vocab-def">${v.definition}</div>
+        <div class="vocab-status ${d.spreading?'status-active':'status-pending'}">${d.spreading ? '◉ Spreading in wild' : '○ Building presence'}</div>
+        <div class="progress-label"><span>Your usage</span><span>${d.timesUsed}/10 posts</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+        <div class="counter-row">
+          <span class="counter-label">Times used in posts:</span>
+          <span class="counter-val">${d.timesUsed}</span>
+          <div class="counter-btns">
+            <button class="cnt-btn" onclick="adjust('${v.id}','timesUsed',-1)">−</button>
+            <button class="cnt-btn" onclick="adjust('${v.id}','timesUsed',1)">+</button>
+          </div>
+        </div>
+        <div class="counter-row">
+          <span class="counter-label">Others using it:</span>
+          <span class="counter-val">${d.othersUsed}</span>
+          <div class="counter-btns">
+            <button class="cnt-btn" onclick="adjust('${v.id}','othersUsed',-1)">−</button>
+            <button class="cnt-btn" onclick="adjust('${v.id}','othersUsed',1)">+</button>
+          </div>
+        </div>
+        <div class="counter-row">
+          <span class="counter-label">Spreading without attribution?</span>
+          <button class="cnt-btn" style="width:auto;padding:0 10px;${d.spreading?'border-color:var(--green);color:var(--green);':''}" onclick="toggleSpreading('${v.id}')">${d.spreading?'YES':'NO'}</button>
+        </div>
+        <div class="posts-used">
+          <div class="posts-used-label">Used in post:</div>
+          <div class="post-pills">${postPills}</div>
+        </div>
+        ${isMilestone ? `<div class="milestone-note">◈ ${v.milestone}</div>` : ''}
+      </div>
+    `;
+  });
+}
+
+function adjust(id, field, delta) {
+  const data = getData();
+  if (!data[id]) data[id] = {timesUsed:0,othersUsed:0,postsUsed:[],spreading:false};
+  data[id][field] = Math.max(0, (data[id][field] || 0) + delta);
+  saveData(data);
+  render();
+}
+
+function togglePost(id, postNum) {
+  const data = getData();
+  if (!data[id]) data[id] = {timesUsed:0,othersUsed:0,postsUsed:[],spreading:false};
+  const posts = data[id].postsUsed || [];
+  const idx = posts.indexOf(postNum);
+  if (idx === -1) { posts.push(postNum); data[id].timesUsed = Math.max(data[id].timesUsed||0, posts.length); }
+  else { posts.splice(idx,1); }
+  data[id].postsUsed = posts;
+  saveData(data);
+  render();
+}
+
+function toggleSpreading(id) {
+  const data = getData();
+  if (!data[id]) data[id] = {timesUsed:0,othersUsed:0,postsUsed:[],spreading:false};
+  data[id].spreading = !data[id].spreading;
+  saveData(data);
+  render();
+}
+
+function saveAll() {
+  const msg = document.getElementById('saveMsg');
+  msg.textContent = '✓ Saved';
+  setTimeout(() => msg.textContent = '', 2000);
+}
+
+render();
+</script>
+</body>
+</html>

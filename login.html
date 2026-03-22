@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdaptSphere — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0A1628;--navy-light:#162440;--electric:#00A4E4;--gold:#C9A84C;--gold-light:#e2c27a;--muted:#7a8fa8;--text:#dde6f0;--red:#e05c5c;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{background:var(--navy);color:var(--text);font-family:'IBM Plex Sans',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;}
+
+  body::before{
+    content:'';position:fixed;inset:0;
+    background:
+      radial-gradient(ellipse 80% 60% at 30% 20%,rgba(0,164,228,.07) 0%,transparent 60%),
+      radial-gradient(ellipse 60% 50% at 75% 80%,rgba(201,168,76,.05) 0%,transparent 55%);
+    pointer-events:none;
+  }
+
+  .login-wrap{
+    position:relative;z-index:1;
+    width:100%;max-width:420px;
+    padding:24px;
+  }
+
+  .logo-area{text-align:center;margin-bottom:48px;}
+  .logo-masthead{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+  .logo-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:#fff;line-height:1.1;}
+  .logo-title span{color:var(--electric);}
+  .logo-sub{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5;}
+
+  .login-box{
+    background:var(--navy-light);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:6px;
+    padding:36px;
+  }
+
+  .box-title{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:28px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .box-title::after{content:'';flex:1;height:1px;background:rgba(201,168,76,.2);}
+
+  .field{margin-bottom:20px;}
+  label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;}
+
+  input{
+    width:100%;
+    background:rgba(0,0,0,.25);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:4px;
+    color:#fff;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:14px;
+    padding:13px 16px;
+    outline:none;
+    transition:border-color .2s,box-shadow .2s;
+    letter-spacing:.02em;
+  }
+  input:focus{
+    border-color:var(--electric);
+    box-shadow:0 0 0 3px rgba(0,164,228,.08);
+  }
+  input::placeholder{color:rgba(255,255,255,.2);}
+
+  .login-btn{
+    width:100%;
+    background:var(--gold);
+    color:var(--navy);
+    border:none;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:13px;
+    font-weight:700;
+    padding:14px;
+    border-radius:4px;
+    cursor:pointer;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    transition:all .2s;
+    margin-top:8px;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .login-btn:hover:not(:disabled){background:var(--gold-light);transform:translateY(-1px);}
+  .login-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+
+  .error-msg{
+    background:rgba(224,92,92,.08);
+    border:1px solid rgba(224,92,92,.25);
+    color:#ff9999;
+    padding:11px 14px;
+    border-radius:4px;
+    font-size:12px;
+    margin-top:16px;
+    text-align:center;
+    display:none;
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:.03em;
+  }
+  .error-msg.show{display:block;}
+
+  .status-msg{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--electric);
+    text-align:center;
+    margin-top:14px;
+    min-height:18px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .pulse{width:5px;height:5px;background:var(--electric);border-radius:50%;animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+  .footer-note{
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    color:rgba(255,255,255,.1);
+    margin-top:28px;
+    letter-spacing:.05em;
+  }
+</style>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="logo-area">
+    <div class="logo-masthead">AdaptSphere Intelligence</div>
+    <div class="logo-title">Authority<br><span>Engine</span></div>
+    <div class="logo-sub">Enterprise AI Governance · Sougata Roy</div>
+  </div>
+
+  <div class="login-box">
+    <div class="box-title">Sign In</div>
+
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="usernameInput" placeholder="Enter username" autocomplete="username" autofocus>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="passwordInput" placeholder="Enter password" autocomplete="current-password">
+    </div>
+
+    <button class="login-btn" id="loginBtn" onclick="attemptLogin()">
+      <span id="btnText">Sign In</span>
+    </button>
+
+    <div class="error-msg" id="errorMsg">Incorrect username or password.</div>
+    <div class="status-msg" id="statusMsg"></div>
+  </div>
+
+  <div class="footer-note">adaptsphere.ai · Private Access</div>
+</div>
+
+<script>
+  const SESSION_KEY = 'adaptsphere_auth';
+
+  // If already logged in, go straight to hub
+  if (sessionStorage.getItem(SESSION_KEY) === 'true') {
+    window.location.replace('index.html');
+  }
+
+  // Allow Enter key to submit
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') attemptLogin();
+  });
+
+  function setStatus(msg, loading=false) {
+    const s = document.getElementById('statusMsg');
+    s.innerHTML = loading
+      ? `<div class="pulse"></div><span>${msg}</span>`
+      : `<span>${msg}</span>`;
+  }
+
+  async function attemptLogin() {
+    const username = document.getElementById('usernameInput').value.trim();
+    const password = document.getElementById('passwordInput').value;
+    const btn = document.getElementById('loginBtn');
+    const error = document.getElementById('errorMsg');
+
+    if (!username || !password) {
+      error.textContent = 'Please enter username and password.';
+      error.classList.add('show');
+      return;
+    }
+
+    btn.disabled = true;
+    error.classList.remove('show');
+    setStatus('Verifying...', true);
+
+    try {
+      // Fetch credentials.json from same directory
+      // Cache-busting param ensures fresh read after you edit the file
+      const res = await fetch('credentials.json?nocache=' + Date.now());
+      if (!res.ok) throw new Error('Could not load credentials file.');
+      const creds = await res.json();
+
+      // Hash the entered password with SHA-256 then compare
+      const encoder = new TextEncoder();
+      const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(password));
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+      if (username === creds.username && hashHex === creds.password_hash) {
+        setStatus('Access granted. Loading...', true);
+        sessionStorage.setItem(SESSION_KEY, 'true');
+        setTimeout(() => window.location.replace('index.html'), 600);
+      } else {
+        error.textContent = 'Incorrect username or password.';
+        error.classList.add('show');
+        setStatus('');
+        document.getElementById('passwordInput').value = '';
+        document.getElementById('passwordInput').focus();
+      }
+    } catch(e) {
+      error.textContent = 'Error loading credentials: ' + e.message;
+      error.classList.add('show');
+      setStatus('');
+    } finally {
+      btn.disabled = false;
+      document.getElementById('btnText').textContent = 'Sign In';
+    }
+  }
+</script>
+</body>
+</html>
